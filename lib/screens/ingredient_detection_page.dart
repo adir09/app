@@ -79,14 +79,30 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.edit_outlined),
+                          tooltip: 'Edit Ingredient',
                           onPressed: () {},
                         ),
                         IconButton(
                           icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                          tooltip: 'Remove Ingredient',
                           onPressed: () {
+                            final removedIngredient = _ingredients[index];
                             setState(() {
                               _ingredients.removeAt(index);
                             });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('${removedIngredient.name} removed'),
+                                action: SnackBarAction(
+                                  label: 'Undo',
+                                  onPressed: () {
+                                    setState(() {
+                                      _ingredients.insert(index, removedIngredient);
+                                    });
+                                  },
+                                ),
+                              ),
+                            );
                           },
                         ),
                       ],
