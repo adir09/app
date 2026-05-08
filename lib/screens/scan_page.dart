@@ -48,33 +48,40 @@ class ScanPage extends StatelessWidget {
   }
 
   Widget _scanOption(BuildContext context, IconData icon, String label) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      child: InkWell(
+        onTap: () => Navigator.pushNamed(context, '/ingredient_detection'),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.grey[200]!),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 40, color: AppTheme.primaryColor),
-          const SizedBox(height: 12),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          const Text('Tap to Scan', style: TextStyle(fontSize: 10, color: Colors.grey)),
-        ],
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.grey[200]!),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 40, color: AppTheme.primaryColor),
+              const SizedBox(height: 12),
+              Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              const Text('Tap to Scan', style: TextStyle(fontSize: 10, color: Colors.grey)),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _tipCard() {
     return Card(
-      color: Colors.blue[50],
+      color: Colors.orange[50],
       child: const Padding(
         padding: EdgeInsets.all(16.0),
         child: Row(
           children: [
-            Icon(Icons.info_outline, color: Colors.blue),
+            Icon(Icons.lightbulb_outline, color: AppTheme.accentColor),
             SizedBox(width: 16),
             Expanded(
               child: Text(
