@@ -20,7 +20,9 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
     super.didChangeDependencies();
     if (!_initialized) {
       final appState = Provider.of<AppState>(context, listen: false);
-      appState.startIngredientDetection();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        appState.startIngredientDetection();
+      });
       _initialized = true;
     }
   }
@@ -60,9 +62,24 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'AI can make mistakes. Confirm your ingredients before generating meals.',
-            style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
+          Card(
+            color: Colors.orange[50],
+            elevation: 0,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  const Icon(Icons.info_outline, color: AppTheme.accentColor),
+                  const SizedBox(width: 16),
+                  const Expanded(
+                    child: Text(
+                      'AI can make mistakes. Confirm your ingredients before generating meals.',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           Expanded(
@@ -79,14 +96,31 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.edit_outlined),
+                          tooltip: 'Edit ingredient',
                           onPressed: () {},
                         ),
                         IconButton(
                           icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                          tooltip: 'Remove ingredient',
                           onPressed: () {
+                            final removedIngredient = _ingredients[index];
+                            final removedIndex = index;
                             setState(() {
                               _ingredients.removeAt(index);
                             });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Removed ${removedIngredient.name}'),
+                                action: SnackBarAction(
+                                  label: 'Undo',
+                                  onPressed: () {
+                                    setState(() {
+                                      _ingredients.insert(removedIndex, removedIngredient);
+                                    });
+                                  },
+                                ),
+                              ),
+                            );
                           },
                         ),
                       ],
