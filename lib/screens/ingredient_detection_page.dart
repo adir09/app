@@ -12,15 +12,18 @@ class IngredientDetectionPage extends StatefulWidget {
 }
 
 class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
-  late List<Ingredient> _ingredients;
+  List<Ingredient> _ingredients = [];
   bool _initialized = false;
+  bool _ingredientsLoaded = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_initialized) {
       final appState = Provider.of<AppState>(context, listen: false);
-      appState.startIngredientDetection();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        appState.startIngredientDetection();
+      });
       _initialized = true;
     }
   }
@@ -28,7 +31,11 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
-    _ingredients = appState.detectedIngredients;
+
+    if (!appState.isLoading && !_ingredientsLoaded && appState.detectedIngredients.isNotEmpty) {
+      _ingredients = List.from(appState.detectedIngredients);
+      _ingredientsLoaded = true;
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Confirm Ingredients')),
@@ -79,14 +86,31 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.edit_outlined),
+                          tooltip: 'Edit ingredient',
                           onPressed: () {},
                         ),
                         IconButton(
                           icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                          tooltip: 'Remove ingredient',
                           onPressed: () {
+                            final removedIngredient = _ingredients[index];
                             setState(() {
                               _ingredients.removeAt(index);
                             });
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Removed ${removedIngredient.name}'),
+                                action: SnackBarAction(
+                                  label: 'Undo',
+                                  onPressed: () {
+                                    setState(() {
+                                      _ingredients.insert(index, removedIngredient);
+                                    });
+                                  },
+                                ),
+                              ),
+                            );
                           },
                         ),
                       ],
