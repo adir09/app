@@ -104,6 +104,7 @@ class MealRecommendationsPage extends StatelessWidget {
                     const SizedBox(width: 12),
                     IconButton(
                       icon: const Icon(Icons.bookmark_border),
+                      tooltip: 'Save Meal',
                       onPressed: () {
                         appState.saveMeal(meal);
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Meal saved!')));
