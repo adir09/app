@@ -108,6 +108,7 @@ class MealRecommendationsPage extends StatelessWidget {
                         appState.saveMeal(meal);
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Meal saved!')));
                       },
+                      tooltip: 'Save Meal',
                     ),
                   ],
                 ),
