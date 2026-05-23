@@ -14,6 +14,7 @@ class PaywallPage extends StatelessWidget {
         leading: IconButton(
           icon: const Icon(Icons.close, color: Colors.black),
           onPressed: () => Navigator.pop(context),
+          tooltip: 'Close',
         ),
       ),
       body: SingleChildScrollView(

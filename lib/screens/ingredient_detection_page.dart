@@ -12,8 +12,9 @@ class IngredientDetectionPage extends StatefulWidget {
 }
 
 class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
-  late List<Ingredient> _ingredients;
+  late List<Ingredient> _ingredients = [];
   bool _initialized = false;
+  bool _initializedIngredients = false;
 
   @override
   void didChangeDependencies() {
@@ -28,7 +29,10 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
-    _ingredients = appState.detectedIngredients;
+    if (!appState.isLoading && !_initializedIngredients) {
+      _ingredients = List.from(appState.detectedIngredients);
+      _initializedIngredients = true;
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Confirm Ingredients')),
@@ -80,14 +84,31 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
                         IconButton(
                           icon: const Icon(Icons.edit_outlined),
                           onPressed: () {},
+                          tooltip: 'Edit Ingredient',
                         ),
                         IconButton(
                           icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
                           onPressed: () {
+                            final removedIngredient = _ingredients[index];
                             setState(() {
                               _ingredients.removeAt(index);
                             });
+                            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Removed ${removedIngredient.name}'),
+                                action: SnackBarAction(
+                                  label: 'Undo',
+                                  onPressed: () {
+                                    setState(() {
+                                      _ingredients.insert(index, removedIngredient);
+                                    });
+                                  },
+                                ),
+                              ),
+                            );
                           },
+                          tooltip: 'Remove Ingredient',
                         ),
                       ],
                     ),
