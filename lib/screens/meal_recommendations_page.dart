@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_state.dart';
-import '../theme/app_theme.dart';
 import '../models/app_models.dart';
 
 class MealRecommendationsPage extends StatelessWidget {
@@ -108,6 +107,7 @@ class MealRecommendationsPage extends StatelessWidget {
                         appState.saveMeal(meal);
                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Meal saved!')));
                       },
+                      tooltip: 'Save meal',
                     ),
                   ],
                 ),
