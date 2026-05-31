@@ -1,0 +1,3 @@
+## 2025-05-14 - Undo Pattern and Accessibility in Ingredient Confirmation
+**Learning:** Destructive actions like removing an ingredient benefit significantly from an "Undo" pattern rather than confirmation dialogs, which feels more delightful and less disruptive. Capturing a local copy of state from a global provider only after loading finishes is a reliable pattern for managing temporary local edits.
+**Action:** Use a `_wasLoading` flag in `didChangeDependencies` to initialize local state from a Provider when an async operation completes. Always implement `SnackBar` with an "Undo" action for list item removals.
