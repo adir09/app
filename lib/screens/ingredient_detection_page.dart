@@ -12,23 +12,60 @@ class IngredientDetectionPage extends StatefulWidget {
 }
 
 class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
-  late List<Ingredient> _ingredients;
+  List<Ingredient> _ingredients = [];
   bool _initialized = false;
+  bool _wasLoading = false;
+
+  void _removeIngredient(int index) {
+    final removedIngredient = _ingredients[index];
+    final originalIndex = index;
+
+    setState(() {
+      _ingredients.removeAt(index);
+    });
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Removed ${removedIngredient.name}'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () {
+            setState(() {
+              _ingredients.insert(originalIndex, removedIngredient);
+            });
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final appState = Provider.of<AppState>(context);
+
     if (!_initialized) {
-      final appState = Provider.of<AppState>(context, listen: false);
-      appState.startIngredientDetection();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        appState.startIngredientDetection();
+      });
       _initialized = true;
+    }
+
+    if (appState.isLoading) {
+      _wasLoading = true;
+    }
+
+    // Capture the moment loading finishes to copy ingredients
+    if (_wasLoading && !appState.isLoading) {
+      _ingredients = List.from(appState.detectedIngredients);
+      _wasLoading = false;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
-    _ingredients = appState.detectedIngredients;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Confirm Ingredients')),
@@ -79,15 +116,13 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.edit_outlined),
+                          tooltip: 'Edit ingredient',
                           onPressed: () {},
                         ),
                         IconButton(
                           icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
-                          onPressed: () {
-                            setState(() {
-                              _ingredients.removeAt(index);
-                            });
-                          },
+                          tooltip: 'Remove ingredient',
+                          onPressed: () => _removeIngredient(index),
                         ),
                       ],
                     ),
@@ -100,13 +135,16 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add Manually'),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                child: Tooltip(
+                  message: 'Manually add an ingredient',
+                  child: OutlinedButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add Manually'),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    ),
                   ),
                 ),
               ),
