@@ -1,0 +1,3 @@
+## 2025-05-14 - Robust State Sync and Undo Patterns
+**Learning:** In Provider-based Flutter apps, local UI state (like a confirmable list) must be carefully synchronized from the global state. Copying data exactly once when a loading transition completes (from true to false) prevents local edits from being overwritten by subsequent global state notifications. Additionally, 'Undo' actions for list removals should restore items to their original index to maintain user context.
+**Action:** Use a transition flag (e.g., '_wasLoading') in `didChangeDependencies` to trigger one-time data copying from Provider to local state, and always store the original index when implementing 'Undo' for removals.
