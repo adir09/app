@@ -95,6 +95,7 @@ class AppState extends ChangeNotifier {
 
   void startIngredientDetection() async {
     _isLoading = true;
+    _detectedIngredients = [];
     notifyListeners();
 
     // Simulate AI detection
