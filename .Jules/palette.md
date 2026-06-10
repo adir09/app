@@ -1,0 +1,3 @@
+## 2025-05-14 - SnackBar Undo and Local State Sync
+**Learning:** Destructive actions like removing ingredients from an AI-generated list should always be undoable. In Flutter, using local widget state to manage transient edits (like removals) before committing to the global AppState provides a smoother UX and simplifies the implementation of "Undo" via SnackBar. Additionally, wrapping async initialization in `WidgetsBinding.instance.addPostFrameCallback` is critical to prevent 'setState() during build' errors when triggering state changes from `didChangeDependencies`.
+**Action:** Use `ScaffoldMessenger.of(context).showSnackBar` with a `SnackBarAction` for single-item deletions. Always call `hideCurrentSnackBar()` first to ensure immediate feedback.
