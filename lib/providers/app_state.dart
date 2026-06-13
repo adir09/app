@@ -94,6 +94,7 @@ class AppState extends ChangeNotifier {
   }
 
   void startIngredientDetection() async {
+    _detectedIngredients = [];
     _isLoading = true;
     notifyListeners();
 
