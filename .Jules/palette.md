@@ -1,0 +1,3 @@
+## 2025-05-15 - Destructive Action Reversal and Local State Preservation
+**Learning:** In Flutter, destructive actions like list item removal should always be reversible via 'Undo' in a SnackBar. To maintain context, the item must be restored to its original index. Additionally, preserving local UI edits across rebuilds (e.g., when AppState notifies listeners) requires initializing local state from global state exactly once when the relevant data becomes available, rather than on every build.
+**Action:** Use a nullable local list variable for UI-only edits. Initialize it from Provider only when 'isLoading' transitions to false and the local list is null. When removing items, store the index and the item to restore it precisely if 'Undo' is pressed.
