@@ -1,0 +1,3 @@
+## 2025-05-14 - Implementing Undo for List Removal
+**Learning:** In Flutter, when managing local UI edits (like removing items from a list) where the source of truth is a global Provider, it is critical to initialize a local state copy only once the data is fully loaded. This prevents external rebuilds from overwriting user edits. Additionally, providing a SnackBar with an "Undo" action is a high-delight, low-friction pattern for non-critical destructive actions.
+**Action:** Use nullable local state variables and initialize them from Providers inside `build` only when `isLoading` is false and the local state is null. Always provide immediate feedback and an undo path for item removals.
