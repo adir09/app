@@ -1,0 +1,3 @@
+## 2026-06-16 - Providing Undo for Destructive Actions in Lists
+**Learning:** Destructive actions like removing items from a list should always be accompanied by an "Undo" mechanism. In Flutter, using a `SnackBar` with a `SnackBarAction` is an effective way to provide this feedback and recovery option. Additionally, maintaining a local copy of the list in the `State` of a `StatefulWidget` allows for UI-only edits that don't immediately affect the global application state, providing a safer "staging" area for user confirmations.
+**Action:** Always implement `SnackBar` with "Undo" for item removals and prefer local state for confirmation-based list editing screens.
