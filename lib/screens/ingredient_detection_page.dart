@@ -12,23 +12,53 @@ class IngredientDetectionPage extends StatefulWidget {
 }
 
 class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
-  late List<Ingredient> _ingredients;
-  bool _initialized = false;
+  List<Ingredient>? _ingredients;
+  bool _initializedDetection = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_initialized) {
+    if (!_initializedDetection) {
       final appState = Provider.of<AppState>(context, listen: false);
-      appState.startIngredientDetection();
-      _initialized = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          appState.startIngredientDetection();
+        }
+      });
+      _initializedDetection = true;
     }
+  }
+
+  void _removeIngredient(int index) {
+    final removedItem = _ingredients![index];
+    setState(() {
+      _ingredients!.removeAt(index);
+    });
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Removed ${removedItem.name}'),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () {
+            setState(() {
+              _ingredients!.insert(index, removedItem);
+            });
+          },
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
-    _ingredients = appState.detectedIngredients;
+
+    // Initialize local list from AppState once loading is finished
+    if (!appState.isLoading && _ingredients == null && appState.detectedIngredients.isNotEmpty) {
+      _ingredients = List.from(appState.detectedIngredients);
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Confirm Ingredients')),
@@ -55,6 +85,8 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
   }
 
   Widget _buildIngredientsList(AppState appState) {
+    final displayIngredients = _ingredients ?? [];
+
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Column(
@@ -66,10 +98,12 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
           ),
           const SizedBox(height: 24),
           Expanded(
-            child: ListView.builder(
-              itemCount: _ingredients.length,
+            child: displayIngredients.isEmpty
+              ? const Center(child: Text('No ingredients found. Add some manually!'))
+              : ListView.builder(
+              itemCount: displayIngredients.length,
               itemBuilder: (context, index) {
-                final ingredient = _ingredients[index];
+                final ingredient = displayIngredients[index];
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
                   child: ListTile(
@@ -79,15 +113,15 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.edit_outlined),
-                          onPressed: () {},
+                          tooltip: 'Edit ingredient',
+                          onPressed: () {
+                            // Placeholder for edit functionality
+                          },
                         ),
                         IconButton(
                           icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
-                          onPressed: () {
-                            setState(() {
-                              _ingredients.removeAt(index);
-                            });
-                          },
+                          tooltip: 'Remove ingredient',
+                          onPressed: () => _removeIngredient(index),
                         ),
                       ],
                     ),
@@ -101,7 +135,9 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {},
+                  onPressed: () {
+                    // Placeholder for manual add
+                  },
                   icon: const Icon(Icons.add),
                   label: const Text('Add Manually'),
                   style: OutlinedButton.styleFrom(
@@ -117,7 +153,7 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
-                appState.confirmIngredients(_ingredients);
+                appState.confirmIngredients(displayIngredients);
                 Navigator.pushNamed(context, '/meal_mode');
               },
               child: const Text('Confirm Ingredients'),
