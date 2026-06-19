@@ -25,6 +25,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black),
+          tooltip: 'Back',
           onPressed: () => Navigator.pop(context),
         ),
       ),
