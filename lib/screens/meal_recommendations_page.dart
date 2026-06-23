@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_state.dart';
-import '../theme/app_theme.dart';
 import '../models/app_models.dart';
 
 class MealRecommendationsPage extends StatelessWidget {
@@ -103,6 +102,7 @@ class MealRecommendationsPage extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     IconButton(
+                      tooltip: 'Save meal',
                       icon: const Icon(Icons.bookmark_border),
                       onPressed: () {
                         appState.saveMeal(meal);

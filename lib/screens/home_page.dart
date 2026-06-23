@@ -9,7 +9,6 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
-    final user = appState.userProfile;
 
     return Scaffold(
       body: SafeArea(
@@ -34,6 +33,7 @@ class HomePage extends StatelessWidget {
                       ],
                     ),
                     IconButton(
+                      tooltip: 'View profile',
                       icon: const Icon(Icons.person_outline, size: 30),
                       onPressed: () => Navigator.pushNamed(context, '/profile'),
                     ),
