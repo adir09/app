@@ -103,6 +103,7 @@ class MealRecommendationsPage extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     IconButton(
+                      tooltip: 'Save meal',
                       icon: const Icon(Icons.bookmark_border),
                       onPressed: () {
                         appState.saveMeal(meal);
