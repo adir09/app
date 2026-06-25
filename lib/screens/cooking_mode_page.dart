@@ -32,6 +32,7 @@ class _CookingModePageState extends State<CookingModePage> {
         actions: [
           IconButton(
             icon: const Icon(Icons.close),
+            tooltip: 'Close',
             onPressed: () => Navigator.pop(context),
           ),
         ],
