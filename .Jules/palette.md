@@ -1,0 +1,3 @@
+## 2026-06-25 - [Syncing Local State with Async Provider]
+**Learning:** In Flutter, when syncing local UI state with an asynchronous Provider update (like AI detection results), a simple null check on the local list is insufficient if the first build occurs before detection starts. Using a `_wasLoading` flag to capture the transition from `isLoading=true` to `isLoading=false` ensures state is initialized exactly once after data is actually fetched.
+**Action:** Use the `_wasLoading` pattern in stateful widgets that need to initialize local copies of global state after an async operation completes.
