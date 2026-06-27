@@ -1,0 +1,3 @@
+## 2026-06-27 - Undo Pattern for Destructive Actions
+**Learning:** Destructive actions (like removing an ingredient) should be accompanied by a 'SnackBar' with an 'Undo' action to prevent accidental data loss and improve user confidence. In Flutter, synchronizing a local editable list with an asynchronous global state requires careful management of loading transitions (e.g., using a `_wasLoading` flag) to ensure the local state is initialized exactly once.
+**Action:** Always implement 'Undo' for item removal and use the `_wasLoading` pattern when initializing local UI state from async global providers.
