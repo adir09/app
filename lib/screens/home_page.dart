@@ -35,6 +35,7 @@ class HomePage extends StatelessWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.person_outline, size: 30),
+                      tooltip: 'View profile',
                       onPressed: () => Navigator.pushNamed(context, '/profile'),
                     ),
                   ],
