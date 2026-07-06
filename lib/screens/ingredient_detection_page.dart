@@ -12,7 +12,7 @@ class IngredientDetectionPage extends StatefulWidget {
 }
 
 class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
-  late List<Ingredient> _ingredients;
+  List<Ingredient>? _ingredients;
   bool _initialized = false;
 
   @override
@@ -20,7 +20,14 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
     super.didChangeDependencies();
     if (!_initialized) {
       final appState = Provider.of<AppState>(context, listen: false);
-      appState.startIngredientDetection();
+      // Start detection if not already loading and ingredients are empty
+      if (!appState.isLoading && appState.detectedIngredients.isEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            appState.startIngredientDetection();
+          }
+        });
+      }
       _initialized = true;
     }
   }
@@ -28,11 +35,15 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
-    _ingredients = appState.detectedIngredients;
+
+    // Initialize local list from global state once loading is finished
+    if (!appState.isLoading && _ingredients == null) {
+      _ingredients = List.from(appState.detectedIngredients);
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Confirm Ingredients')),
-      body: appState.isLoading
+      body: appState.isLoading || _ingredients == null
           ? _buildLoadingState()
           : _buildIngredientsList(appState),
     );
@@ -55,6 +66,8 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
   }
 
   Widget _buildIngredientsList(AppState appState) {
+    final ingredients = _ingredients!;
+
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Column(
@@ -66,35 +79,71 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
           ),
           const SizedBox(height: 24),
           Expanded(
-            child: ListView.builder(
-              itemCount: _ingredients.length,
-              itemBuilder: (context, index) {
-                final ingredient = _ingredients[index];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    title: Text(ingredient.name),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
+            child: ingredients.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () {},
+                        Icon(Icons.inventory_2_outlined, size: 64, color: Colors.grey[400]),
+                        const SizedBox(height: 16),
+                        Text(
+                          'No ingredients found',
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(color: Colors.grey[600]),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
-                          onPressed: () {
-                            setState(() {
-                              _ingredients.removeAt(index);
-                            });
-                          },
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Try adding them manually or scan again.',
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
+                  )
+                : ListView.builder(
+                    itemCount: ingredients.length,
+                    itemBuilder: (context, index) {
+                      final ingredient = ingredients[index];
+                      return Card(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: ListTile(
+                          title: Text(ingredient.name),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.edit_outlined),
+                                tooltip: 'Edit',
+                                onPressed: () {},
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                                tooltip: 'Remove',
+                                onPressed: () {
+                                  final removedIngredient = ingredients[index];
+                                  setState(() {
+                                    ingredients.removeAt(index);
+                                  });
+                                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Removed ${removedIngredient.name}'),
+                                      action: SnackBarAction(
+                                        label: 'Undo',
+                                        onPressed: () {
+                                          setState(() {
+                                            ingredients.insert(index, removedIngredient);
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
-            ),
           ),
           const SizedBox(height: 16),
           Row(
@@ -117,7 +166,7 @@ class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () {
-                appState.confirmIngredients(_ingredients);
+                appState.confirmIngredients(_ingredients!);
                 Navigator.pushNamed(context, '/meal_mode');
               },
               child: const Text('Confirm Ingredients'),
