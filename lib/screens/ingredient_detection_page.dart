@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/app_state.dart';
-import '../theme/app_theme.dart';
 import '../models/app_models.dart';
 
 class IngredientDetectionPage extends StatefulWidget {
@@ -12,119 +11,87 @@ class IngredientDetectionPage extends StatefulWidget {
 }
 
 class _IngredientDetectionPageState extends State<IngredientDetectionPage> {
-  late List<Ingredient> _ingredients;
+  List<Ingredient>? _ingredients;
   bool _initialized = false;
+  bool _wasLoading = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (!_initialized) {
       final appState = Provider.of<AppState>(context, listen: false);
-      appState.startIngredientDetection();
+      if (appState.detectedIngredients.isEmpty && !appState.isLoading) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) appState.startIngredientDetection();
+        });
+      } else if (!appState.isLoading) {
+        _ingredients = List.from(appState.detectedIngredients);
+      }
       _initialized = true;
     }
+  }
+
+  void _removeIngredient(int index) {
+    final removed = _ingredients!.removeAt(index);
+    setState(() {});
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('Removed ${removed.name}'),
+      action: SnackBarAction(
+        label: 'Undo',
+        onPressed: () => setState(() => _ingredients!.insert(index, removed)),
+      ),
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
-    _ingredients = appState.detectedIngredients;
+    if (_wasLoading && !appState.isLoading && _ingredients == null) {
+      _ingredients = List.from(appState.detectedIngredients);
+    }
+    _wasLoading = appState.isLoading;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Confirm Ingredients')),
       body: appState.isLoading
-          ? _buildLoadingState()
-          : _buildIngredientsList(appState),
+          ? const Center(child: CircularProgressIndicator())
+          : (_ingredients == null || _ingredients!.isEmpty)
+              ? _buildEmptyState()
+              : _buildList(appState),
     );
   }
 
-  Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const CircularProgressIndicator(color: AppTheme.primaryColor),
-          const SizedBox(height: 24),
-          Text(
-            'Finding ingredients...',
-            style: Theme.of(context).textTheme.titleLarge,
+  Widget _buildEmptyState() => Center(
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          const Icon(Icons.search_off, size: 64, color: Colors.grey),
+          const Text('No ingredients found'),
+          ElevatedButton(
+            onPressed: () => Navigator.pushNamed(context, '/scan'),
+            child: const Text('Scan Again'),
           ),
-        ],
-      ),
-    );
-  }
+        ]),
+      );
 
-  Widget _buildIngredientsList(AppState appState) {
-    return Padding(
-      padding: const EdgeInsets.all(24.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'AI can make mistakes. Confirm your ingredients before generating meals.',
-            style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 24),
-          Expanded(
-            child: ListView.builder(
-              itemCount: _ingredients.length,
-              itemBuilder: (context, index) {
-                final ingredient = _ingredients[index];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: ListTile(
-                    title: Text(ingredient.name),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit_outlined),
-                          onPressed: () {},
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
-                          onPressed: () {
-                            setState(() {
-                              _ingredients.removeAt(index);
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.add),
-                  label: const Text('Add Manually'),
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  ),
-                ),
+  Widget _buildList(AppState appState) => Column(children: [
+        Expanded(
+          child: ListView.builder(
+            itemCount: _ingredients!.length,
+            itemBuilder: (context, i) => ListTile(
+              title: Text(_ingredients![i].name),
+              trailing: IconButton(
+                icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                tooltip: 'Remove',
+                onPressed: () => _removeIngredient(i),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {
-                appState.confirmIngredients(_ingredients);
-                Navigator.pushNamed(context, '/meal_mode');
-              },
-              child: const Text('Confirm Ingredients'),
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+        ElevatedButton(
+          onPressed: () {
+            appState.confirmIngredients(_ingredients!);
+            Navigator.pushNamed(context, '/meal_mode');
+          },
+          child: const Text('Confirm Ingredients'),
+        ),
+      ]);
 }
